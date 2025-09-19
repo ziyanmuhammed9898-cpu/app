@@ -1,0 +1,107 @@
+// index.js (React web app)
+import React, { useState, useEffect } from 'react';
+import ReactDOM from 'react-dom';
+
+const moodCauses = ['Homework', 'Tired', 'Angry', 'Lonely', "Can't Focus"];
+const brainFrequencies = ['Alpha', 'Theta', 'Beta'];
+
+function App() {
+  const [currentMood, setCurrentMood] = useState({ level: 5, emoji: '😐' });
+  const [stressLevel, setStressLevel] = useState(5);
+  const [selectedCauses, setSelectedCauses] = useState([]);
+  const [activeScreen, setActiveScreen] = useState('Dashboard');
+
+  const getMoodEmoji = (level) => {
+    if (level <= 3) return '😟';
+    if (level <= 6) return '😐';
+    return '😊';
+  };
+
+  const handleMoodSubmit = () => {
+    setCurrentMood({ level: stressLevel, emoji: getMoodEmoji(stressLevel) });
+    if (stressLevel >= 7) {
+      if (selectedCauses.includes('Angry')) {
+        setActiveScreen('Games');
+      } else if (selectedCauses.includes("Can't Focus")) {
+        setActiveScreen('StudyBuddy');
+      } else {
+        setActiveScreen('RelaxationRoom');
+      }
+    } else {
+      alert('Mood Recorded. Keep up the good work!');
+    }
+  };
+
+  if (activeScreen === 'Dashboard') {
+    return (
+      <div style={{ padding: 20, fontFamily: 'Arial' }}>
+        <h1>EduMate Dashboard</h1>
+        <div style={{ fontSize: 48, textAlign: 'center' }}>{currentMood.emoji}</div>
+        <div style={{ fontSize: 24, textAlign: 'center' }}>Stress Level: {currentMood.level} / 10</div>
+        <div style={{ marginTop: 20 }}>
+          <button onClick={() => setActiveScreen('MoodCheck')}>Mood Check</button>
+          <button onClick={() => setActiveScreen('RelaxationRoom')}>Relaxation Room</button>
+          <button onClick={() => setActiveScreen('Games')}>Games</button>
+          <button onClick={() => setActiveScreen('StudyBuddy')}>Study Buddy</button>
+          <button onClick={() => setActiveScreen('Counselor')}>Counselor</button>
+        </div>
+      </div>
+    );
+  }
+
+  if (activeScreen === 'MoodCheck') {
+    const toggleCause = (cause) => {
+      if (selectedCauses.includes(cause)) {
+        setSelectedCauses(selectedCauses.filter((c) => c !== cause));
+      } else {
+        setSelectedCauses([...selectedCauses, cause]);
+      }
+    };
+
+    return (
+      <div style={{ padding: 20 }}>
+        <h2>Mood Check</h2>
+        <p>Rate your stress level:</p>
+        <div style={{ fontSize: 24, marginBottom: 10 }}>{stressLevel}</div>
+        <div style={{ display: 'flex', gap: 5, marginBottom: 20 }}>
+          {[...Array(10)].map((_, i) => (
+            <button
+              key={i}
+              onClick={() => setStressLevel(i + 1)}
+              style={{ backgroundColor: stressLevel === i + 1 ? 'blue' : 'lightgray', color: 'white', border: 'none', padding: '5px 10px' }}
+            >
+              {i + 1}
+            </button>
+          ))}
+        </div>
+        <p>Select causes of stress:</p>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginBottom: 20 }}>
+          {moodCauses.map((cause) => (
+            <button
+              key={cause}
+              onClick={() => toggleCause(cause)}
+              style={{
+                backgroundColor: selectedCauses.includes(cause) ? 'blue' : 'lightgray',
+                color: 'white',
+                border: 'none',
+                padding: '5px 10px',
+              }}
+            >
+              {cause}
+            </button>
+          ))}
+        </div>
+        <button onClick={handleMoodSubmit}>Submit</button>
+        <button onClick={() => setActiveScreen('Dashboard')} style={{ marginLeft: 10 }}>
+          Back to Dashboard
+        </button>
+      </div>
+    );
+  }
+
+  // Add other screens similarly...
+
+  return <div>Screen "{activeScreen}" is under construction.</div>;
+}
+
+ReactDOM.render(<App />, document.getElementById('root'));
